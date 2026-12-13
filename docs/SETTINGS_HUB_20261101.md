@@ -1,0 +1,11 @@
+# Candlex Settings hub · 1 November 2026
+
+/settings opens General; the existing /signal-settings address remains supported and opens Signal mode. A Settings destination is available in chart navigation and in the chart's top control strip, including when the main header is hidden.
+
+One category at a time: General, Signal mode, Prop accounts, News protection, Telegram alerts, Paper trading, Access & accounts. Telegram and owner Access keep their existing authenticated controllers and use the same settings navigation. Access links are role aware. Shared paper configuration is owner-only on the server and read only for clients.
+
+General reuses the chart's real theme/colour/clock widgets and storage keys, plus the chart-header visibility preference. These settings are local to the browser; refresh other existing chart tabs to apply them. Saved layout summaries are discoverable here; per-chart layouts, indicators, drawings, SMC and liquidity controls remain on the chart where they can be previewed.
+
+Prop accounts shows an empty state when there is no selected/draft account. Add account opens a three-step editor (Account, Rules, Review), plus a separate Account update step. Only four common risk fields are shown initially on Rules; all other fields and contract specifications remain available behind optional details. Draft saves do not confirm rules or activate prop mode. Hidden invalid controls are revealed before validation. Normal mode hides the profile picker. No rule values, contract assumptions, loss math, reservations, quote gates, calendar coverage gates or owner permissions were relaxed.
+
+Checks: 29 policy/API/Telegram regression tests plus five private Telegram setup tests passed. Three chart layout tests and the chart-control boot check passed. An isolated headless Chrome test verified General first, no initial account fields, the wizard, collapsed advanced fields, draft saving and Normal/Prop switching. A CDP mobile viewport measured width=390 and scrollWidth=390. Screenshots and results: artifacts/settings-hub-ui-20261101.* and artifacts/settings-hub-mobile-20261101.*. All UI tests used in-memory fixture accounts; no live profiles, cost settings or Telegram messages were changed by tests.

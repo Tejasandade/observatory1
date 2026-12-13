@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const api=require('../gold_observatory/static/chart-sessions.js');
+const us=s=>Date.parse(s)*1000;
+for(const [time,expected] of [['2026-07-06T12:00:00Z',true],['2026-11-02T12:00:00Z',false],['2026-03-16T12:00:00Z',true]])assert.equal(api.active(us(time)).find(r=>r.id==='new_york').active,expected);
+assert.ok(api.active(us('2026-11-01T12:00:00Z')).every(r=>!r.active));
+let closed=api.active(us('2026-11-01T14:03:00Z'));
+assert.equal(closed.find(r=>r.id==='new_york').status,'Weekend');
+assert.equal(closed.find(r=>r.id==='sydney').status,'Before session');
+assert.equal(closed.find(r=>r.id==='sydney').window_start_us,us('2026-11-01T21:00:00Z'));
+assert.equal(closed.find(r=>r.id==='new_york').window_start_us,us('2026-11-02T13:00:00Z'));
+assert.equal(api.windows(us('2026-01-01'),us('2026-03-01')).length,0);
+let ranges=api.windows(us('2026-03-16T00:00:00Z'),us('2026-03-17T00:00:00Z'));
+assert.equal(ranges.find(r=>r.id==='new_york').start_us,us('2026-03-16T12:00:00Z'));
+assert.equal(ranges.find(r=>r.id==='london').start_us,us('2026-03-16T08:00:00Z'));
+ranges=api.windows(us('2026-11-02T00:00:00Z'),us('2026-11-03T00:00:00Z'));
+assert.equal(ranges.find(r=>r.id==='new_york').start_us,us('2026-11-02T13:00:00Z'));
+assert.equal(ranges.find(r=>r.id==='sydney'&&r.start_us>=us('2026-11-02T00:00:00Z')).start_us,us('2026-11-02T21:00:00Z'));
+// Provider script is inside a separate sandboxed iframe, not the chart document.
+const ui=fs.readFileSync('gold_observatory/static/market-news-ui.js','utf8');
+assert.ok(ui.includes("https://www.tradingview-widget.com/embed-widget/events/"));
+assert.ok(ui.includes("allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"));
+assert.ok(!ui.includes('createElement(\'script\')'));
+assert.ok(ui.includes('box.replaceChildren()'));
+console.log('Session DST, mismatched weeks, weekends, bounded history and isolated lazy calendar checks passed.');

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync('gold_observatory/static/signal-inbox.js','utf8'),c);const inbox=c.window.SignalInbox.create();
+assert.equal(inbox.update('PAXG','entry',[{id:'a',stage:'watching'}]),0);
+assert.equal(inbox.update('PAXG','entry',[{id:'a',stage:'confirmed'}]),1);
+for(let i=0;i<100;i++)assert.equal(inbox.update('PAXG','entry',[{id:'a',stage:'confirmed',quote:i,reason:'Live '+i}]),1);
+inbox.read('PAXG','entry');assert.equal(inbox.update('PAXG','entry',[{id:'a',stage:'confirmed'}]),0);
+assert.equal(inbox.update('PAXG','entry',[{id:'a',stage:'entry_candidate'}]),1);
+assert.equal(inbox.update('BTC','entry',[{id:'a',stage:'watching'}]),0);assert.equal(inbox.count('PAXG','entry'),1);
+assert.equal(inbox.update('PAXG','paper',[{id:'p',stage:'paper_active'}]),1);assert.equal(inbox.count('PAXG','entry'),1);
+inbox.read('PAXG','paper');assert.equal(inbox.update('PAXG','paper',[{id:'p',stage:'target_reached'}]),1);
+console.log('Signal badges deduplicate quote refreshes and separate markets, entry stages and paper outcomes.');

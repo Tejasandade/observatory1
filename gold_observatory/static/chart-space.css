@@ -1,0 +1,45 @@
+/* Observatory terminal controls; the price canvas gets the reclaimed space. */
+#runtime-status{margin:5px 12px;padding:7px 10px;background:var(--panel,#17232b);border:1px solid #806b45;color:var(--gold,#d2b47b);font-size:11px;line-height:1.6}#runtime-status[hidden]{display:none}
+.chart-first #chart-grid{height:var(--workspace-height,calc(100dvh - 94px));min-height:300px}
+.chart-first .chart-layout{gap:7px;flex-wrap:wrap;height:auto;min-height:30px;padding-block:3px}
+.chart-layout #toggle-app-header{font-size:10px;height:24px;min-height:24px;padding:2px 7px}
+.chart-layout #maximize-main{margin-left:auto}
+body.app-header-hidden .chart-layout{padding-right:100px}
+.chart-first #chart-grid.chart-maximized{min-height:0!important}
+.companion-toolbar{z-index:35}
+.pane-display .pane-settings{left:0;right:auto}
+.pane-inspect-menu,.pane-quant-menu,.pane-advanced{position:relative}
+.companion-toolbar .pane-quant-menu>summary,.companion-toolbar .pane-inspect-menu>summary,.companion-toolbar .chart-history-menu>summary{height:30px;min-height:30px;display:flex;align-items:center;padding:0 7px;font-size:10px}
+.pane-quant-menu label{display:flex;align-items:center;gap:6px;font-size:11px;margin:9px 0}
+.pane-quant-menu input[type=checkbox]{width:auto}
+.pane-quant-menu select{max-width:160px}
+.pane-advanced .pane-inspector>button{display:block;width:100%;margin-top:8px;text-align:left;height:auto;min-height:30px}
+.chart-history-menu{position:relative;margin:0}
+.chart-layout .chart-history-menu>summary{height:24px;min-height:24px;padding:2px 8px;display:flex;align-items:center;font-size:10px}
+.chart-history-menu>.history-navigation,.chart-history-menu>.pane-footer{position:absolute;top:100%;right:0;z-index:40;width:min(480px,82vw);padding:12px;border:1px solid var(--line);box-shadow:0 8px 20px #0006;display:flex;gap:8px;background:var(--panel)}
+.chart-history-menu:not([open])>.history-navigation,.chart-history-menu:not([open])>.pane-footer{display:none}
+.chart-history-menu .history-navigation span,.chart-history-menu .pane-status{flex-basis:100%;max-width:none;margin:0}
+.chart-first #chart-grid .history-navigation input{max-width:190px}
+body.app-header-hidden header.app-header{display:none!important}
+body.app-header-hidden .workspace.focused{top:6px!important}
+body.app-header-hidden{scroll-padding-top:0}
+#restore-app-header{position:fixed;top:2px;right:8px;z-index:70;font-size:10px;padding:3px 8px;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:2px;opacity:.75}
+#restore-app-header:hover,#restore-app-header:focus-visible{opacity:1;color:var(--gold)}
+#restore-app-header[hidden]{display:none}
+.structure-settings{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+.structure-settings>summary{font-size:12px;color:var(--gold);cursor:pointer;padding:5px 0}
+.structure-options{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.structure-options label{font-size:11px;display:flex;align-items:center;gap:8px;margin:0}
+.structure-options input[type=checkbox]{width:auto;margin:0}
+.structure-options select{margin-left:auto;max-width:145px;padding:4px 6px;font-size:10px}
+.structure-options small{font-size:10px;line-height:1.55;color:var(--muted)}
+.structure-presets{display:flex;gap:6px;margin-bottom:4px}.structure-presets button{font-size:10px!important;padding:4px 8px!important}
+.structure-navigation{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.structure-navigation button{font-size:10px!important;padding:5px 7px!important}.structure-swing-help{border-left:2px solid var(--gold);padding:5px 8px;background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.liquidity-settings{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}.liquidity-settings>summary{color:var(--gold);font-size:12px;padding:5px 0;cursor:pointer}.liquidity-settings>label{margin-top:10px}.liquidity-settings small{font-size:10px;line-height:1.55}.liquidity-settings .depth-controls{margin-top:8px}.liquidity-settings .depth-guide{font-size:11px;line-height:1.6}.liquidity-settings pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pane-inspector{position:absolute;right:0;top:100%;width:min(300px,80vw);padding:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 6px 20px #0006;z-index:40;max-height:60vh;overflow:auto}
+.pane-inspector p{font-size:11px;line-height:1.6}.pane-inspector strong{font-size:12px;color:var(--gold)}
+.pane-jump-date{max-width:190px;font-size:11px}.pane-history-note{flex-basis:100%;font-size:10px;color:var(--muted)}
+.pane-object-row{display:flex;gap:5px;border-top:1px solid var(--line);padding:6px 0;align-items:center}.pane-object-row span{flex:1;font-size:10px}
+.chart-evidence-menu{position:relative}.chart-evidence-menu>summary{font-size:10px;padding:6px 8px;cursor:pointer}.chart-evidence-menu .pane-inspector{width:min(390px,88vw);overflow-wrap:anywhere}.evidence-map{margin:10px 0}.evidence-row{display:flex;align-items:center;gap:6px;margin:6px 0}.evidence-row>span{width:65px;flex-shrink:0;font-size:10px}.evidence-cells{display:flex;flex:1;gap:2px}.evidence-cells button{flex:1;min-width:0!important;min-height:18px!important;height:18px!important;padding:0!important;border:1px solid #33434d;background:#10191f}.evidence-cells .present{background:#417969}.evidence-cells .interrupted{border-bottom:3px solid #d89b56}.evidence-audit-body{border-top:1px solid var(--line);margin-top:9px}.chart-evidence-menu button{font-size:11px}
+@media(min-width:801px){#chart-grid[data-layout="4"]{min-height:300px}.chart-first .multi-chart .toolbar #fit-chart,.chart-first .multi-chart .toolbar #reset-view{display:block}}
+@media(max-width:800px){.chart-first #chart-grid[data-layout="1"]{height:var(--workspace-height,calc(100dvh - 82px))}.chart-first #chart-grid:not([data-layout="1"]){height:auto}.chart-layout .chart-history-menu{margin-left:auto}.chart-layout #maximize-main{margin-left:0}}

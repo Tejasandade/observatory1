@@ -1,0 +1,16 @@
+# Owner-side review template ONLY. Not installed or deployed.
+# Replace all placeholders with the owner-controlled named tunnel/application.
+# Create the Access exact-email + MFA allow policy BEFORE routing traffic.
+tunnel: <TUNNEL_UUID>
+credentials-file: <ABSOLUTE_PATH_TO_PRIVATE_TUNNEL_CREDENTIAL_JSON>
+ingress:
+  - hostname: desk.example.com
+    service: http://127.0.0.1:8765
+    originRequest:
+      httpHostHeader: desk.example.com
+      access:
+        required: true
+        teamName: <CLOUDFLARE_ZERO_TRUST_TEAM_NAME>
+        audTag:
+          - <ACCESS_APPLICATION_AUDIENCE_TAG>
+  - service: http_status:404

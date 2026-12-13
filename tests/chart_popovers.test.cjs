@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),{environment}=require('./chart_ui_adapter.cjs');
+const e=environment(),{document,emit,context:c}=e;e.load('chart-popovers');
+const menu=document.createElement('details');menu.className='workbench-menu';menu.innerHTML='<summary>Display</summary><div><input></div>';document.body.append(menu);menu.open=true;
+emit(menu.querySelector('input'),'pointerdown');assert.equal(menu.open,true,'inside interaction keeps controls open');
+const accordion=document.createElement('details');accordion.open=true;document.body.append(accordion);emit(document.body,'pointerdown');assert.equal(menu.open,false);assert.equal(accordion.open,true,'outside clicks do not collapse ordinary content');
+const sheet=document.createElement('aside'),trigger=document.createElement('button'),chart=document.createElement('div');document.body.append(sheet,trigger,chart);let visible=true;
+const release=c.ChartPopovers.register({element:sheet,triggers:()=>[trigger],owners:()=>[chart],visible:()=>visible,close:()=>visible=false});
+emit(trigger,'pointerdown');assert.equal(visible,true,'opener is excluded so its toggle does not reopen the panel');emit(chart,'pointerdown');assert.equal(visible,true,'a draft can be placed on its own chart');emit(document.body,'pointerdown');assert.equal(visible,false);
+visible=true;menu.open=true;emit(document.body,'keydown',{key:'Escape'});assert.equal(menu.open,false);assert.equal(visible,false);release();
+console.log('Temporary menus dismiss outside or on Escape; inside clicks, triggers, chart drafts and content accordions behave independently.');

@@ -1,0 +1,11 @@
+# PAXG forecast miss — 28 October 2026, 02:15–02:20 IST
+
+The original prediction missed. The saved minute-4 issue at 02:14:08 IST favoured red for the next 02:15–02:20 candle: red 49.58%, green 45.76%, flat 4.66%. The recorded outcome was green. The separately saved first forming-candle checkpoint at 02:16:09 also favoured red (47.31%, green 40.75%, flat 11.94%) and missed that same green close. The completed candle closed at 4,061.10 in the common forecast-target journal.
+
+The forming model subsequently updated: 81.36% green after two completed minutes, 85.64% after three, and 90.55% after four. Those are later conditional estimates. Their correct outcomes cannot erase or be substituted for the failed pre-open forecast or failed first forming checkpoint.
+
+At the first screenshot's clock, 02:18:53 IST, the displayed 48.6% red Quant button exactly matches the saved minute-3 **next** target for 02:20–02:25. The separately saved **forming** target for 02:15–02:20 was already 85.6% green. At the second screenshot, 02:20:31, the 49.2% green button matches the fresh fitted close model's next target for 02:25–02:30. Neither button was a promise about the currently visible candle. A still-forming candle's final colour cannot be resolved from an intermediate screenshot.
+
+The earlier UI showed an arrow without its target time on the chart toolbar. Static version 55 adds “Next”, the target close time in the selected chart timezone, and a weak-estimate marker for directional leads below 55% or separated by less than ten percentage points. These are descriptive display thresholds, not evidence or trade-admission thresholds. The forming card now shows both its opening and closing times and explicitly states that its updates do not correct the pre-open call. Existing independent checkpoint/outcome records and numeric models remain unchanged.
+
+The exact 02:18 probabilities and distinct target endpoints are covered by `tests/forecast_screenshot.test.cjs`. Eighteen affected JavaScript/UI tests passed. `artifacts/paxg-candle-audit-20261028.json` records the relevant immutable issue IDs, target distributions and outcomes. The service stayed running with the same application process, capture enabled and zero supervisor retries. No accuracy improvement is claimed from this presentation fix.

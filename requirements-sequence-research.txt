@@ -1,0 +1,6 @@
+# Optional offline sequence experiment only; never install into the live app.
+-r requirements-research.txt
+xgboost==3.2.0
+psutil==7.2.2
+# Aggregate report rendering only.
+matplotlib==3.10.7

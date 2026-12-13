@@ -1,0 +1,435 @@
+//@version=6
+indicator("Ultimate MTF OB & FVG Tool V48 Custom", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500)
+
+// ==============================================================================
+// 1. INPUTS & SETTINGS (19 Timeframes incl. 2m)
+// ==============================================================================
+timeA = input.time(0, "Click Point A", confirm=true)
+timeB = input.time(0, "Click Point B", confirm=true)
+
+grpTF = "Multi-Timeframe Engine (On/Off)"
+use_tf1 = input.bool(false, "Use TF 1 (12M)?", inline="t1", group=grpTF)
+tf1     = input.timeframe("12M", "",     inline="t1", group=grpTF)
+
+use_tf2 = input.bool(false, "Use TF 2 (6M)?",  inline="t2", group=grpTF)
+tf2     = input.timeframe("6M",  "",     inline="t2", group=grpTF)
+
+use_tf3 = input.bool(false, "Use TF 3 (3M)?",  inline="t3", group=grpTF)
+tf3     = input.timeframe("3M",  "",     inline="t3", group=grpTF)
+
+use_tf4 = input.bool(false, "Use TF 4 (1M)?",  inline="t4", group=grpTF)
+tf4     = input.timeframe("M",   "",     inline="t4", group=grpTF)
+
+use_tf5 = input.bool(false, "Use TF 5 (1W)?",  inline="t5", group=grpTF)
+tf5     = input.timeframe("W",   "",     inline="t5", group=grpTF)
+
+use_tf6 = input.bool(true,  "Use TF 6 (1D)?",  inline="t6", group=grpTF)
+tf6     = input.timeframe("D",   "",     inline="t6", group=grpTF)
+
+use_tf7 = input.bool(true,  "Use TF 7 (4H)?",  inline="t7", group=grpTF)
+tf7     = input.timeframe("240", "",     inline="t7", group=grpTF)
+
+use_tf8 = input.bool(false, "Use TF 8 (3H)?",  inline="t8", group=grpTF)
+tf8     = input.timeframe("180", "",     inline="t8", group=grpTF)
+
+use_tf9 = input.bool(false, "Use TF 9 (2H)?",  inline="t9", group=grpTF)
+tf9     = input.timeframe("120", "",     inline="t9", group=grpTF)
+
+use_tf10= input.bool(true,  "Use TF 10 (1H)?", inline="t10", group=grpTF)
+tf10    = input.timeframe("60",  "",     inline="t10", group=grpTF)
+
+use_tf11= input.bool(false, "Use TF 11 (45m)?",inline="t11", group=grpTF)
+tf11    = input.timeframe("45",  "",     inline="t11", group=grpTF)
+
+use_tf12= input.bool(false, "Use TF 12 (30m)?",inline="t12", group=grpTF)
+tf12    = input.timeframe("30",  "",     inline="t12", group=grpTF)
+
+use_tf13= input.bool(false, "Use TF 13 (15m)?",inline="t13", group=grpTF)
+tf13    = input.timeframe("15",  "",     inline="t13", group=grpTF)
+
+use_tf14= input.bool(false, "Use TF 14 (10m)?",inline="t14", group=grpTF)
+tf14    = input.timeframe("10",  "",     inline="t14", group=grpTF)
+
+use_tf15= input.bool(false, "Use TF 15 (5m)?", inline="t15", group=grpTF)
+tf15    = input.timeframe("5",   "",     inline="t15", group=grpTF)
+
+use_tf16= input.bool(false, "Use TF 16 (3m)?", inline="t16", group=grpTF)
+tf16    = input.timeframe("3",   "",     inline="t16", group=grpTF)
+
+use_tf17= input.bool(false, "Use TF 17 (2m)?", inline="t17", group=grpTF)
+tf17    = input.timeframe("2",   "",     inline="t17", group=grpTF)
+
+use_tf18= input.bool(false, "Use TF 18 (1m)?", inline="t18", group=grpTF)
+tf18    = input.timeframe("1",   "",     inline="t18", group=grpTF)
+
+use_tf19= input.bool(true,  "Use Current Chart?", inline="t19", group=grpTF)
+tf19    = "" 
+
+grpVis = "Visibility & Behavior"
+extendBoxes   = input.bool(true, "Extend Boxes to Right?", group=grpVis)
+showBg        = input.bool(true, "Highlight A to B Zone?", group=grpVis)
+bgZoneColor   = input.color(color.new(color.gray, 90), "Active Zone Color", group=grpVis)
+showOutsideFVG= input.bool(false, "Show Outside Overlapping FVGs?", group=grpVis)
+clearLeg      = input.bool(false, "🗑️ Clear Current Leg (Hide All)", group=grpVis)
+
+grpLbl = "Label & Text Settings"
+textPosInput = input.string("Center", "Label Alignment", options=["Left", "Center", "Right"], group=grpLbl)
+textSizeStr  = input.string("Small", "Text Size", options=["Tiny", "Small", "Normal", "Large"], group=grpLbl)
+
+grpCol = "Custom Colors"
+bullFvgColor  = input.color(color.new(color.green, 70), "Bullish FVG Box", group=grpCol)
+bearFvgColor  = input.color(color.new(color.red, 70),   "Bearish FVG Box", group=grpCol)
+bullLineBase  = input.color(color.new(color.green, 20), "Bullish Lines", group=grpCol)
+bearLineBase  = input.color(color.new(color.red, 20), "Bearish Lines", group=grpCol)
+fvgTextColor  = input.color(color.white, "FVG Text Color", group=grpCol)
+c1c2TextColor = input.color(color.white, "C1/C2 Text Color", group=grpCol) 
+
+boxExt = extendBoxes ? extend.right : extend.none
+
+txt_sz = textSizeStr == "Tiny" ? size.tiny : textSizeStr == "Small" ? size.small : textSizeStr == "Normal" ? size.normal : size.large
+lbl_style = textPosInput == "Left" ? label.style_label_left : textPosInput == "Right" ? label.style_label_right : label.style_label_center
+
+// ==============================================================================
+// 2. RANGE HIGHLIGHT & TIMING CALCULATIONS 
+// ==============================================================================
+has_range = timeA != 0 and timeB != 0 and not clearLeg
+minT = math.min(timeA, timeB)
+maxT = math.max(timeA, timeB)
+inRange = has_range and time >= minT and time <= maxT
+bgcolor(inRange and showBg and not clearLeg ? bgZoneColor : na, title="Active Zone")
+
+var float leg_high = na
+var float leg_low = na
+var bool was_in_range = false
+
+if inRange
+    if not was_in_range
+        leg_high := high
+        leg_low := low
+    else
+        leg_high := math.max(leg_high, high)
+        leg_low := math.min(leg_low, low)
+was_in_range := inRange
+
+// ==============================================================================
+// 3. OOP STATE MACHINE
+// ==============================================================================
+type State
+    float c1_h
+    float c1_l
+    int   c1_t
+    float c2_h
+    float c2_l
+    int   c2_t
+    int   step = 0
+    bool  found = false
+    float top
+    float bot
+    int   t
+    int   c3_t
+    float fvg_c1_extreme = na
+
+method process_bull(State s, float h, float l, float c, int t) =>
+    s.found := false
+    if s.step == 0
+        s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+    else if s.step == 1
+        if not (h <= s.c1_h and l >= s.c1_l)
+            if l < s.c1_l
+                s.c1_h := h, s.c1_l := l, s.c1_t := t
+            else if c > s.c1_h
+                s.c2_h := h, s.c2_l := l, s.c2_t := t, s.step := 2
+            else if h > s.c1_h and c <= s.c1_h
+                s.c1_h := h, s.c1_l := l, s.c1_t := t
+    else if s.step == 2
+        if not (h <= s.c2_h and l >= s.c2_l)
+            if l < s.c2_l
+                s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+            else if c > s.c2_h
+                if s.c1_h < l
+                    s.found := true, s.top := l, s.bot := s.c1_h, s.t := s.c1_t, s.c3_t := t, s.fvg_c1_extreme := s.c1_l
+                s.c1_h := s.c2_h, s.c1_l := s.c2_l, s.c1_t := s.c2_t
+                s.c2_h := h, s.c2_l := l, s.c2_t := t
+            else if h > s.c2_h and c <= s.c2_h
+                s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+
+method process_bear(State s, float h, float l, float c, int t) =>
+    s.found := false
+    if s.step == 0
+        s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+    else if s.step == 1
+        if not (h <= s.c1_h and l >= s.c1_l)
+            if h > s.c1_h
+                s.c1_h := h, s.c1_l := l, s.c1_t := t
+            else if c < s.c1_l
+                s.c2_h := h, s.c2_l := l, s.c2_t := t, s.step := 2
+            else if l < s.c1_l and c >= s.c1_l
+                s.c1_h := h, s.c1_l := l, s.c1_t := t
+    else if s.step == 2
+        if not (h <= s.c2_h and l >= s.c2_l)
+            if h > s.c2_h
+                s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+            else if c < s.c2_l
+                if s.c1_l > h
+                    s.found := true, s.top := s.c1_l, s.bot := h, s.t := s.c1_t, s.c3_t := t, s.fvg_c1_extreme := s.c1_h
+                s.c1_h := s.c2_h, s.c1_l := s.c2_l, s.c1_t := s.c2_t
+                s.c2_h := h, s.c2_l := l, s.c2_t := t
+            else if l < s.c2_l and c >= s.c2_l
+                s.c1_h := h, s.c1_l := l, s.c1_t := t, s.step := 1
+
+var b1 = State.new(), var s1 = State.new(), var b2 = State.new(), var s2 = State.new()
+var b3 = State.new(), var s3 = State.new(), var b4 = State.new(), var s4 = State.new()
+var b5 = State.new(), var s5 = State.new(), var b6 = State.new(), var s6 = State.new()
+var b7 = State.new(), var s7 = State.new(), var b8 = State.new(), var s8 = State.new()
+var b9 = State.new(), var s9 = State.new(), var b10= State.new(), var s10= State.new()
+var b11= State.new(), var s11= State.new(), var b12= State.new(), var s12= State.new()
+var b13= State.new(), var s13= State.new(), var b14= State.new(), var s14= State.new()
+var b15= State.new(), var s15= State.new(), var b16= State.new(), var s16= State.new()
+var b17= State.new(), var s17= State.new(), var b18= State.new(), var s18= State.new()
+var b19= State.new(), var s19= State.new()
+
+// ==============================================================================
+// 4. FETCH RAW MTF DATA 
+// ==============================================================================
+[h1, l1, c1, t1] = request.security(syminfo.tickerid, tf1, [high, low, close, time])
+[h2, l2, c2, t2] = request.security(syminfo.tickerid, tf2, [high, low, close, time])
+[h3, l3, c3, t3] = request.security(syminfo.tickerid, tf3, [high, low, close, time])
+[h4, l4, c4, t4] = request.security(syminfo.tickerid, tf4, [high, low, close, time])
+[h5, l5, c5, t5] = request.security(syminfo.tickerid, tf5, [high, low, close, time])
+[h6, l6, c6, t6] = request.security(syminfo.tickerid, tf6, [high, low, close, time])
+[h7, l7, c7, t7] = request.security(syminfo.tickerid, tf7, [high, low, close, time])
+[h8, l8, c8, t8] = request.security(syminfo.tickerid, tf8, [high, low, close, time])
+[h9, l9, c9, t9] = request.security(syminfo.tickerid, tf9, [high, low, close, time])
+[h10, l10, c10, t10] = request.security(syminfo.tickerid, tf10, [high, low, close, time])
+[h11, l11, c11, t11] = request.security(syminfo.tickerid, tf11, [high, low, close, time])
+[h12, l12, c12, t12] = request.security(syminfo.tickerid, tf12, [high, low, close, time])
+[h13, l13, c13, t13] = request.security(syminfo.tickerid, tf13, [high, low, close, time])
+[h14, l14, c14, t14] = request.security(syminfo.tickerid, tf14, [high, low, close, time])
+[h15, l15, c15, t15] = request.security(syminfo.tickerid, tf15, [high, low, close, time])
+[h16, l16, c16, t16] = request.security(syminfo.tickerid, tf16, [high, low, close, time])
+[h17, l17, c17, t17] = request.security(syminfo.tickerid, tf17, [high, low, close, time])
+[h18, l18, c18, t18] = request.security(syminfo.tickerid, tf18, [high, low, close, time])
+
+// ==============================================================================
+// 5. SMART SPLIT ENGINE (Inside vs Outside Collection)
+// ==============================================================================
+type BoxData
+    int tf_index
+    int left_t
+    int right_t
+    float top_p
+    float bot_p
+    string lbl
+    float c1_extreme
+
+var bull_in_arr = array.new<BoxData>()
+var bear_in_arr = array.new<BoxData>()
+var bull_out_arr = array.new<BoxData>()
+var bear_out_arr = array.new<BoxData>()
+
+f_format_tf(string tf) =>
+    string res = tf
+    float int_tf = str.tonumber(tf)
+    if not na(int_tf)
+        if int_tf >= 60
+            res := str.tostring(math.round(int_tf / 60)) + "H"
+        else
+            res := tf + "m"
+    else
+        if tf == "D" or tf == "1D"
+            res := "Daily"
+        else if tf == "W" or tf == "1W"
+            res := "Weekly"
+        else if tf == "M" or tf == "1M"
+            res := "Monthly"
+        else if tf == "3M"
+            res := "3 Months"
+        else if tf == "6M"
+            res := "6 Months"
+        else if tf == "12M"
+            res := "Yearly"
+    res
+
+f_collect(State bull_s, State bear_s, string tf_label, int current_time, int tf_idx) =>
+    if bull_s.found and has_range
+        bool is_overlapping = bull_s.t <= maxT and current_time >= minT
+        if is_overlapping
+            if bull_s.t >= minT 
+                bull_in_arr.push(BoxData.new(tf_idx, bull_s.t, current_time, bull_s.top, bull_s.bot, tf_label, bull_s.fvg_c1_extreme))
+            else 
+                bull_out_arr.push(BoxData.new(tf_idx, bull_s.t, current_time, bull_s.top, bull_s.bot, tf_label, bull_s.fvg_c1_extreme))
+
+    if bear_s.found and has_range
+        bool is_overlapping = bear_s.t <= maxT and current_time >= minT
+        if is_overlapping
+            if bear_s.t >= minT 
+                bear_in_arr.push(BoxData.new(tf_idx, bear_s.t, current_time, bear_s.top, bear_s.bot, tf_label, bear_s.fvg_c1_extreme))
+            else 
+                bear_out_arr.push(BoxData.new(tf_idx, bear_s.t, current_time, bear_s.top, bear_s.bot, tf_label, bear_s.fvg_c1_extreme))
+
+lbl1 = f_format_tf(tf1 == "" ? timeframe.period : tf1), lbl2 = f_format_tf(tf2 == "" ? timeframe.period : tf2)
+lbl3 = f_format_tf(tf3 == "" ? timeframe.period : tf3), lbl4 = f_format_tf(tf4 == "" ? timeframe.period : tf4)
+lbl5 = f_format_tf(tf5 == "" ? timeframe.period : tf5), lbl6 = f_format_tf(tf6 == "" ? timeframe.period : tf6)
+lbl7 = f_format_tf(tf7 == "" ? timeframe.period : tf7), lbl8 = f_format_tf(tf8 == "" ? timeframe.period : tf8)
+lbl9 = f_format_tf(tf9 == "" ? timeframe.period : tf9), lbl10= f_format_tf(tf10== "" ? timeframe.period : tf10)
+lbl11= f_format_tf(tf11== "" ? timeframe.period : tf11), lbl12= f_format_tf(tf12== "" ? timeframe.period : tf12)
+lbl13= f_format_tf(tf13== "" ? timeframe.period : tf13), lbl14= f_format_tf(tf14== "" ? timeframe.period : tf14)
+lbl15= f_format_tf(tf15== "" ? timeframe.period : tf15), lbl16= f_format_tf(tf16== "" ? timeframe.period : tf16)
+lbl17= f_format_tf(tf17== "" ? timeframe.period : tf17), lbl18= f_format_tf(tf18== "" ? timeframe.period : tf18)
+lbl19= f_format_tf(tf19== "" ? timeframe.period : tf19)
+
+if t1 != t1[1] and use_tf1
+    b1.process_bull(h1[1], l1[1], c1[1], t1[1]), s1.process_bear(h1[1], l1[1], c1[1], t1[1]), f_collect(b1, s1, lbl1, time, 1)
+if t2 != t2[1] and use_tf2
+    b2.process_bull(h2[1], l2[1], c2[1], t2[1]), s2.process_bear(h2[1], l2[1], c2[1], t2[1]), f_collect(b2, s2, lbl2, time, 2)
+if t3 != t3[1] and use_tf3
+    b3.process_bull(h3[1], l3[1], c3[1], t3[1]), s3.process_bear(h3[1], l3[1], c3[1], t3[1]), f_collect(b3, s3, lbl3, time, 3)
+if t4 != t4[1] and use_tf4
+    b4.process_bull(h4[1], l4[1], c4[1], t4[1]), s4.process_bear(h4[1], l4[1], c4[1], t4[1]), f_collect(b4, s4, lbl4, time, 4)
+if t5 != t5[1] and use_tf5
+    b5.process_bull(h5[1], l5[1], c5[1], t5[1]), s5.process_bear(h5[1], l5[1], c5[1], t5[1]), f_collect(b5, s5, lbl5, time, 5)
+if t6 != t6[1] and use_tf6
+    b6.process_bull(h6[1], l6[1], c6[1], t6[1]), s6.process_bear(h6[1], l6[1], c6[1], t6[1]), f_collect(b6, s6, lbl6, time, 6)
+if t7 != t7[1] and use_tf7
+    b7.process_bull(h7[1], l7[1], c7[1], t7[1]), s7.process_bear(h7[1], l7[1], c7[1], t7[1]), f_collect(b7, s7, lbl7, time, 7)
+if t8 != t8[1] and use_tf8
+    b8.process_bull(h8[1], l8[1], c8[1], t8[1]), s8.process_bear(h8[1], l8[1], c8[1], t8[1]), f_collect(b8, s8, lbl8, time, 8)
+if t9 != t9[1] and use_tf9
+    b9.process_bull(h9[1], l9[1], c9[1], t9[1]), s9.process_bear(h9[1], l9[1], c9[1], t9[1]), f_collect(b9, s9, lbl9, time, 9)
+if t10 != t10[1] and use_tf10
+    b10.process_bull(h10[1], l10[1], c10[1], t10[1]), s10.process_bear(h10[1], l10[1], c10[1], t10[1]), f_collect(b10, s10, lbl10, time, 10)
+if t11 != t11[1] and use_tf11
+    b11.process_bull(h11[1], l11[1], c11[1], t11[1]), s11.process_bear(h11[1], l11[1], c11[1], t11[1]), f_collect(b11, s11, lbl11, time, 11)
+if t12 != t12[1] and use_tf12
+    b12.process_bull(h12[1], l12[1], c12[1], t12[1]), s12.process_bear(h12[1], l12[1], c12[1], t12[1]), f_collect(b12, s12, lbl12, time, 12)
+if t13 != t13[1] and use_tf13
+    b13.process_bull(h13[1], l13[1], c13[1], t13[1]), s13.process_bear(h13[1], l13[1], c13[1], t13[1]), f_collect(b13, s13, lbl13, time, 13)
+if t14 != t14[1] and use_tf14
+    b14.process_bull(h14[1], l14[1], c14[1], t14[1]), s14.process_bear(h14[1], l14[1], c14[1], t14[1]), f_collect(b14, s14, lbl14, time, 14)
+if t15 != t15[1] and use_tf15
+    b15.process_bull(h15[1], l15[1], c15[1], t15[1]), s15.process_bear(h15[1], l15[1], c15[1], t15[1]), f_collect(b15, s15, lbl15, time, 15)
+if t16 != t16[1] and use_tf16
+    b16.process_bull(h16[1], l16[1], c16[1], t16[1]), s16.process_bear(h16[1], l16[1], c16[1], t16[1]), f_collect(b16, s16, lbl16, time, 16)
+if t17 != t17[1] and use_tf17
+    b17.process_bull(h17[1], l17[1], c17[1], t17[1]), s17.process_bear(h17[1], l17[1], c17[1], t17[1]), f_collect(b17, s17, lbl17, time, 17)
+if t18 != t18[1] and use_tf18
+    b18.process_bull(h18[1], l18[1], c18[1], t18[1]), s18.process_bear(h18[1], l18[1], c18[1], t18[1]), f_collect(b18, s18, lbl18, time, 18)
+if use_tf19
+    b19.process_bull(high, low, close, time), s19.process_bear(high, low, close, time), f_collect(b19, s19, lbl19, time, 19)
+
+// ==============================================================================
+// 6. GARBAGE COLLECTION & DRAWING WINNERS (Live Tick Bug Fix)
+// ==============================================================================
+var box[] drawn_boxes = array.new_box()
+var line[] drawn_lines = array.new_line()
+var label[] drawn_labels = array.new_label()
+
+if barstate.islast
+    // CLEANUP PREVIOUS TICKS TO PREVENT OVERLAPPING (Bright Colors / Glitched Text)
+    if array.size(drawn_boxes) > 0
+        for item in drawn_boxes
+            box.delete(item)
+        array.clear(drawn_boxes)
+    if array.size(drawn_lines) > 0
+        for item in drawn_lines
+            line.delete(item)
+        array.clear(drawn_lines)
+    if array.size(drawn_labels) > 0
+        for item in drawn_labels
+            label.delete(item)
+        array.clear(drawn_labels)
+
+    if has_range
+        int best_bull_in = 99, int best_bear_in = 99
+        int best_bull_out = 99, int best_bear_out = 99
+        
+        for b in bull_in_arr
+            if b.tf_index < best_bull_in
+                best_bull_in := b.tf_index
+        for b in bear_in_arr
+            if b.tf_index < best_bear_in
+                best_bear_in := b.tf_index
+
+        if showOutsideFVG
+            for b in bull_out_arr
+                if b.tf_index < best_bull_out
+                    best_bull_out := b.tf_index
+            for b in bear_out_arr
+                if b.tf_index < best_bear_out
+                    best_bear_out := b.tf_index
+
+        // --- DRAW WINNER BULLISH (INSIDE) ---
+        int bull_in_count = 0
+        for b in bull_in_arr
+            if b.tf_index == best_bull_in
+                bull_in_count += 1
+                string tag = " #" + str.tostring(bull_in_count)
+                
+                int box_end = extendBoxes ? time : b.right_t
+                int box_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? box_end : int(math.avg(b.left_t, box_end))
+                int line_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? time : int(math.avg(b.left_t, time))
+                
+                array.push(drawn_boxes, box.new(left=b.left_t, top=b.top_p, right=b.right_t, bottom=b.bot_p, xloc=xloc.bar_time, bgcolor=bullFvgColor, border_color=color.new(bullLineBase, 20), extend=boxExt))
+                
+                float fvg_eq = (b.top_p + b.bot_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=fvg_eq, x2=box_end, y2=fvg_eq, xloc=xloc.bar_time, color=color.new(bullLineBase, 0), style=line.style_dotted, extend=boxExt))
+                array.push(drawn_labels, label.new(x=box_lx, y=fvg_eq, text=b.lbl + " FVG"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=fvgTextColor, style=lbl_style, size=txt_sz))
+
+                float c1_level = (leg_low + b.top_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=c1_level, x2=time, y2=c1_level, xloc=xloc.bar_time, color=bullLineBase, style=line.style_solid, extend=boxExt))
+                array.push(drawn_labels, label.new(x=line_lx, y=c1_level, text=b.lbl + " C1"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=c1c2TextColor, style=lbl_style, size=txt_sz))
+
+                float c2_level = (b.c1_extreme + b.top_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=c2_level, x2=time, y2=c2_level, xloc=xloc.bar_time, color=bullLineBase, style=line.style_dashed, extend=boxExt))
+                array.push(drawn_labels, label.new(x=line_lx, y=c2_level, text=b.lbl + " C2"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=c1c2TextColor, style=lbl_style, size=txt_sz))
+
+        // --- DRAW WINNER BEARISH (INSIDE) ---
+        int bear_in_count = 0
+        for b in bear_in_arr
+            if b.tf_index == best_bear_in
+                bear_in_count += 1
+                string tag = " #" + str.tostring(bear_in_count)
+                
+                int box_end = extendBoxes ? time : b.right_t
+                int box_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? box_end : int(math.avg(b.left_t, box_end))
+                int line_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? time : int(math.avg(b.left_t, time))
+                
+                array.push(drawn_boxes, box.new(left=b.left_t, top=b.top_p, right=b.right_t, bottom=b.bot_p, xloc=xloc.bar_time, bgcolor=bearFvgColor, border_color=color.new(bearLineBase, 20), extend=boxExt))
+                
+                float fvg_eq = (b.top_p + b.bot_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=fvg_eq, x2=box_end, y2=fvg_eq, xloc=xloc.bar_time, color=color.new(bearLineBase, 0), style=line.style_dotted, extend=boxExt))
+                array.push(drawn_labels, label.new(x=box_lx, y=fvg_eq, text=b.lbl + " FVG"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=fvgTextColor, style=lbl_style, size=txt_sz))
+
+                float c1_level = (leg_high + b.bot_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=c1_level, x2=time, y2=c1_level, xloc=xloc.bar_time, color=bearLineBase, style=line.style_solid, extend=boxExt))
+                array.push(drawn_labels, label.new(x=line_lx, y=c1_level, text=b.lbl + " C1"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=c1c2TextColor, style=lbl_style, size=txt_sz))
+
+                float c2_level = (b.c1_extreme + b.bot_p) / 2
+                array.push(drawn_lines, line.new(x1=b.left_t, y1=c2_level, x2=time, y2=c2_level, xloc=xloc.bar_time, color=bearLineBase, style=line.style_dashed, extend=boxExt))
+                array.push(drawn_labels, label.new(x=line_lx, y=c2_level, text=b.lbl + " C2"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=c1c2TextColor, style=lbl_style, size=txt_sz))
+
+        // --- DRAW WINNER BULLISH (OUTSIDE) ---
+        if showOutsideFVG
+            int bull_out_count = 0
+            for b in bull_out_arr
+                if b.tf_index == best_bull_out
+                    bull_out_count += 1
+                    string tag = " #" + str.tostring(bull_out_count)
+                    int box_end = extendBoxes ? time : b.right_t
+                    int box_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? box_end : int(math.avg(b.left_t, box_end))
+                    
+                    array.push(drawn_boxes, box.new(left=b.left_t, top=b.top_p, right=b.right_t, bottom=b.bot_p, xloc=xloc.bar_time, bgcolor=bullFvgColor, border_color=color.new(bullLineBase, 20), extend=boxExt))
+                    array.push(drawn_labels, label.new(x=box_lx, y=(b.top_p+b.bot_p)/2, text=b.lbl + " OUT"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=fvgTextColor, style=lbl_style, size=txt_sz))
+
+        // --- DRAW WINNER BEARISH (OUTSIDE) ---
+        if showOutsideFVG
+            int bear_out_count = 0
+            for b in bear_out_arr
+                if b.tf_index == best_bear_out
+                    bear_out_count += 1
+                    string tag = " #" + str.tostring(bear_out_count)
+                    int box_end = extendBoxes ? time : b.right_t
+                    int box_lx = textPosInput == "Left" ? b.left_t : textPosInput == "Right" ? box_end : int(math.avg(b.left_t, box_end))
+                    
+                    array.push(drawn_boxes, box.new(left=b.left_t, top=b.top_p, right=b.right_t, bottom=b.bot_p, xloc=xloc.bar_time, bgcolor=bearFvgColor, border_color=color.new(bearLineBase, 20), extend=boxExt))
+                    array.push(drawn_labels, label.new(x=box_lx, y=(b.top_p+b.bot_p)/2, text=b.lbl + " OUT"+tag, xloc=xloc.bar_time, color=color.new(color.white, 100), textcolor=fvgTextColor, style=lbl_style, size=txt_sz))

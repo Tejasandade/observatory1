@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('gold_observatory/static/replay-context.js','utf8'),context);
+const api=context.window.ReplayContext,plain=x=>JSON.parse(JSON.stringify(x));
+const bars=[{start_us:100,end_us:200,high:15,low:12,close:14},{start_us:200,end_us:300,high:12,low:11,close:11.5},{start_us:300,end_us:400,high:13,low:7,close:8}];
+const source={bars:[{start_us:100,end_us:200,buy:5,sell:3,unknown:2},{start_us:200,end_us:300,buy:40,sell:30}],gaps:[{received_us:150},{received_us:350}],capture_start_us:100,last_receipt_us:399,server_us:999};
+const first=plain(api.flow(source,bars.slice(0,1)));
+assert.equal(first.bars.length,1);assert.equal(first.bars[0].buy,5);assert.equal(first.bars[0].unknown,2);assert.equal(first.gaps.length,1);assert.equal(first.server_us,200);assert.equal(first.last_receipt_us,null);
+assert.equal(api.flow(source,bars.slice(2)).bars.length,0);assert.equal(source.bars.length,2);
+const z={id:'gap',confirmed_us:200,direction:'bullish',upper:12,lower:10,origin_low:9,origin_high:15,gap_status:'filled',gap_filled_us:400,origin_invalidated_us:400,origin_status:'invalidated',status_available_us:400,path_gap:false};
+const zones={zones:[z,{...z,id:'future',confirmed_us:400}],observed_through_us:400};
+const a=plain(api.patterns(zones,bars.slice(0,1)));assert.equal(a.zones.length,1);assert.equal(a.zones[0].gap_status,'untouched');assert.equal(a.zones[0].gap_filled_us,null);assert.equal(a.zones[0].origin_invalidated_us,null);
+const b=plain(api.patterns(zones,bars.slice(0,2)));assert.equal(b.zones[0].gap_status,'partial');assert.equal(b.zones[0].origin_status,'overlapped');assert.equal(b.observed_through_us,300);
+const c=plain(api.patterns(zones,bars));assert.equal(c.zones[0].gap_filled_us,400);assert.equal(c.zones[0].origin_status,'invalidated');assert.equal(c.zones.length,2);
+const gap=plain(api.patterns(zones,[bars[0],{start_us:300,end_us:400,low:11,high:12,close:11}]));assert.equal(gap.zones[0].gap_status,'unknown_gap');
+const report={instrument:'delta:BTCUSD',timeframe:'1m',settings:{tick_size:.1},bars,timeline:[{feature:{event_us:200}},{feature:{event_us:300}},{feature:{event_us:400}}],chart_patterns:zones};
+const snapshot=plain(api.snapshot(report,0,{symbol:'BTCUSD'},source));assert.equal(snapshot.candles.length,1);assert.equal(snapshot.features.length,1);assert.equal(snapshot.flow.bars.length,1);assert.equal(snapshot.chart_patterns.zones.length,1);assert.equal(snapshot.latest,undefined);assert.equal(snapshot.live,undefined);
+console.log('Replay context filters future executions, gap statuses and features while preserving recorded side/unknown quantities.');

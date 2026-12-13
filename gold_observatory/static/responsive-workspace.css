@@ -1,0 +1,137 @@
+/* Keep chart controls and floating panels usable on smaller touch screens. */
+@media (max-width: 1100px) {
+  .chart-first .workspace-chart-shell,
+  .chart-first .workspace-chart-shell #chart-grid,
+  .chart-first .workspace-chart-shell .chart-panel,
+  .chart-first .workspace-chart-shell .companion-chart,
+  .chart-first .chart-stack {
+    min-width: 0;
+  }
+
+  .chart-first .workspace-chart-shell .chart-layout,
+  .chart-first .workspace-chart-shell .toolbar,
+  .chart-first .workspace-chart-shell .companion-toolbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .chart-first .workspace-chart-shell :is(.chart-layout, .toolbar, .companion-toolbar) > :is(button, select),
+  .chart-first .workspace-chart-shell :is(.chart-layout, .toolbar, .companion-toolbar) > details > summary,
+  .chart-first .workspace-chart-tabs button {
+    min-height: 36px;
+  }
+
+  .chart-first :is(.desk-dialog, .market-context-dialog, .signal-center-dialog, .chart-side-sheet) {
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    overscroll-behavior-y: contain;
+  }
+}
+
+@media (max-width: 650px) {
+  .chart-first main { padding-inline: 4px; }
+
+  .chart-first .workspace-chart-shell {
+    height: auto;
+    min-height: min(680px, calc(100dvh - 58px));
+  }
+
+  .chart-first .workspace-chart-shell #chart-grid {
+    flex: 1 0 auto;
+  }
+
+  .chart-first .workspace-chart-shell .chart-body {
+    min-height: clamp(300px, 55dvh, 510px);
+  }
+
+  .chart-first .workspace-chart-shell .toolbar > :is(#instrument, #timeframe-select),
+  .chart-first .workspace-chart-shell .companion-toolbar > select {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .chart-first .workspace-chart-shell :is(.chart-layout, .toolbar, .companion-toolbar) > :is(button, select),
+  .chart-first .workspace-chart-shell :is(.chart-layout, .toolbar, .companion-toolbar) > details > summary,
+  .chart-first .workspace-chart-tabs button {
+    min-height: 44px;
+  }
+
+  .chart-first .workspace-chart-shell .drawing-toolbar > button,
+  .chart-first .workspace-chart-shell .drawing-toolbar .tool-group > summary {
+    min-height: 40px;
+  }
+
+  .chart-first :is(.desk-dialog, .market-context-dialog, .signal-center-dialog):not([hidden]) {
+    position: fixed;
+    inset: auto 4px max(4px, env(safe-area-inset-bottom)) 4px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+  }
+
+  .chart-first .market-session-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-first :is(.context-tabs, .selection-bar, .history-navigation) {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .chart-first .workspace-chart-shell { height: auto; }
+  .chart-first .workspace-chart-shell .chart-body { min-height: 290px; }
+}
+
+@media (max-width: 650px) {
+  /* Native controls stay in place, with a single swipeable row per toolbar. */
+  .chart-first .workspace-chart-shell :is(#chart-layout, .chart-panel > .toolbar) {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .chart-first .workspace-chart-shell :is(#chart-layout, .chart-panel > .toolbar) > * {
+    flex-shrink: 0;
+  }
+
+  .chart-first .workspace-chart-shell #chart-layout .main-chart-label { display: none; }
+  .chart-first .workspace-chart-shell #chart-layout .desk-launches { margin: 0; }
+  .chart-first .workspace-chart-shell #chart-layout .workspace-chart-tabs {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .chart-first .workspace-chart-shell .toolbar > #instrument { width: 160px; }
+  .chart-first .workspace-chart-shell .toolbar > #timeframe-select { width: 72px; margin: 0; }
+  .chart-first .workspace-chart-shell .chart-body { height: 70dvh; position: relative; }
+
+  /* Anchor menus to the viewport so the swipe rows cannot clip them. */
+  .chart-first .workspace-chart-shell :is(#chart-layout, .toolbar, .companion-toolbar) > details[open] > :not(summary) {
+    position: fixed;
+    inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px;
+    width: auto;
+    max-width: none;
+    max-height: 65dvh;
+    overflow: auto;
+    box-sizing: border-box;
+    z-index: 150;
+  }
+
+  .chart-first #workspace:not(.mobile-draw-open) :is(.drawing-toolbar, .companion-tools) {
+    display: none !important;
+  }
+
+  .chart-first #workspace:not(.mobile-draw-open) .companion-canvas { margin-left: 0; }
+  .chart-first #workspace .desk-launches button { min-height: 44px; }
+}
+
+@media (min-width: 651px) {
+  #chart-layout > .mobile-tools-toggle { display: none; }
+}

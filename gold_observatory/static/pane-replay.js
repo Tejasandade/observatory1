@@ -1,0 +1,28 @@
+"use strict";
+// Presentation adapter: live subscriptions keep updating outside the replay view.
+window.PaneReplay=(()=>{
+ function mount({panel,chart,series,read,render,setFrame,resetTools}){
+  const q=s=>panel.querySelector(s),element=q('.pane-chart');let view=null,hooks=null,pick=null,annotations=null,savedRange=null,session=null,localId=0;
+  function coordinate(t){const direct=chart.timeScale().timeToCoordinate(t/1e6);if(direct!=null)return direct;const rows=view?.candles||[];if(!rows.length)return null;const edge=rows.at(-1),duration=edge.end_us-edge.start_us;return chart.timeScale().logicalToCoordinate(rows.length-1+(t-edge.start_us)/duration);}
+  const surface=()=>({chart,series,point:e=>ChartActions.geometry.point({chart},e),price:y=>series.coordinateToPrice(y),y:p=>series.priceToCoordinate(p),x:coordinate,dirty:()=>render(false),pane:()=>chart.panes()[0]?.getHTMLElement()});
+  function update(snapshot){if(!hooks)return;view={...snapshot,drawings:annotations.drawings,levels:annotations.levels,live:null,daily_reference:null,methodology:null,open_interest:[],chart_pinned:true};render(false);}
+  const desk={latest(){const n=view?.candles.length||0;chart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-75),to:n+8});},replay:{surface,annotations:()=>structuredClone(annotations||{drawings:[],levels:[]}),
+   start(snapshot,next){resetTools();savedRange=chart.timeScale().getVisibleLogicalRange();annotations=structuredClone({drawings:read()?.drawings||[],levels:read()?.levels||[]});annotations.drawings=annotations.drawings.map(d=>({...d,id:'replay-copy-'+d.id}));hooks=next;update(snapshot);desk.latest();},
+   restoreAnnotations(value){if(!view||!value)return;annotations=structuredClone(value);view.drawings=annotations.drawings||[];view.levels=annotations.levels||[];render(false);},update,exit(){hooks=null;view=null;annotations=null;pick=null;resetTools();render(true);if(savedRange)chart.timeScale().setVisibleLogicalRange(savedRange);},
+   pick(fn){pick=fn;resetTools();},cancelPick(){pick=null;}
+  }};
+  const review=document.createElement('details');review.className='workbench-menu pane-replay-review';review.hidden=true;review.innerHTML='<summary>Replay results</summary><div class="pane-inspector"><strong>Revealed replay conditions</strong><p class="pane-replay-condition"></p><p class="pane-replay-outcome"></p><p class="pane-replay-flow-note"></p><button class="pane-replay-reveal" type="button">Reveal remaining closes</button><button class="pane-replay-export" type="button">Export session JSON</button><div class="pane-replay-trades"></div><small>Current levels and drawings are manual references copied into replay. They are not evidence that those levels existed historically. Live capture continues.</small></div>';q('.pane-main').before(review);
+  function publish(value){session=value;review.hidden=!value;if(!value)return;const {report,index,manual}=value,b=report.bars[index],step=report.timeline[index],trades=[...ReplayMath.visibleTrades(report.trades,b.end_us),...manual],summary=ReplayMath.summary(trades);
+   q('.pane-replay-condition').textContent=(step?.stage||'Observation').replaceAll('_',' ')+' · '+(step?.reason||'Saved closed candle');q('.pane-replay-outcome').textContent=summary.resolved+' resolved · '+(Number.isFinite(summary.mean_net_r)?summary.mean_net_r.toFixed(2)+'R mean':'no resolved net result')+' · '+(summary.ambiguous||0)+' ambiguous';q('.pane-replay-flow-note').textContent=value.flowNote;
+   const box=q('.pane-replay-trades');box.replaceChildren();for(const t of trades.slice(-50)){const row=document.createElement('p');row.textContent=t.side+' · '+t.outcome+(Number.isFinite(t.net_r)?' · '+t.net_r.toFixed(2)+'R':'');box.append(row);}q('.pane-replay-reveal').disabled=!!value.ended;
+  }
+  const footer=document.createElement('div');footer.className='pane-replay-footer';panel.append(footer);
+  const controller=ReplayController.create({scope:'pane-'+panel.dataset.pane,panel,toolbar:q('.companion-toolbar'),before:q('.pane-main'),body:q('.companion-canvas'),footer,element,desk,setFrame,publish,
+   disable:()=>panel.querySelectorAll('.pane-market,.pane-frame,.pane-main,.pane-older,.pane-jump-date,.pane-fit,.pane-latest,.pane-mtl-draw,.pane-mtl-save,.pane-mtl-restore,.pane-mtl-hide'),
+  });
+  q('.replay-review-link').onclick=e=>{e.preventDefault();review.open=!review.open;};q('.pane-replay-reveal').onclick=()=>controller.backtest();q('.pane-replay-export').onclick=()=>{const data=controller.export();if(!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='candlex-'+panel.dataset.pane+'-replay-'+data.timeframe+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  const click=p=>{if((p.paneIndex||0)!==0||typeof p.time!=='number')return;if(pick){const fn=pick;pick=null;fn(Math.round(p.time*1e6));}else if(hooks){hooks.inspect?.(Math.round(p.time*1e6));review.open=true;}};chart.subscribeClick(click);
+  return {view:()=>view,active:()=>!!view,paint(ctx,w,h){hooks?.paint?.(ctx,w,h);},observe(s){controller.observe(s);},put(d,id){if(!view)return null;const copy={...structuredClone(d),id:id||'replay-local-'+(++localId)};annotations.drawings=annotations.drawings.filter(x=>x.id!==copy.id);annotations.drawings.push(copy);view.drawings=annotations.drawings;render(false);return copy;},remove(id){if(!view)return;annotations.drawings=annotations.drawings.filter(d=>d.id!==id);view.drawings=annotations.drawings;render(false);},destroy(){controller.destroy();chart.unsubscribeClick(click);review.remove();footer.remove();}};
+ }
+ return {mount};
+})();

@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const calls=[];let fail=false;
+const ctx={window:{},fetch:async url=>{calls.push(new URL('http://test'+url));if(fail){fail=false;return {ok:false};}const p=calls.at(-1).searchParams,n=+p.get('limit'),edge=+(p.get('before')||1000);return {ok:true,json:async()=>({bars:Array.from({length:n},(_,i)=>({start_us:edge-i-1})),gaps:[]})};}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('gold_observatory/static/chart-math.js','utf8'),ctx);
+(async()=>{const l=ctx.window.ChartMath.flowLoader();
+ await l.read('delta:BTCUSD','1h',false);assert.equal(calls[0].searchParams.get('limit'),'4');assert.equal(calls[0].searchParams.get('details'),'false');
+ await l.read('delta:BTCUSD','1h',false);assert.equal(calls[1].searchParams.get('before'),'996');
+ await l.read('delta:BTCUSD','1h',false);assert.equal(calls[2].searchParams.has('before'),false);
+ fail=true;await assert.rejects(()=>l.read('delta:BTCUSD','1h',false));await l.read('delta:BTCUSD','1h',false);assert.equal(calls.at(-1).searchParams.get('limit'),'2');
+ await l.read('delta:PAXGUSD','1d',true);assert.equal(calls.at(-1).searchParams.get('limit'),'1');assert.equal(calls.at(-1).searchParams.has('before'),false);assert.equal(calls.at(-1).searchParams.get('details'),'true');
+ console.log('Volume loader: recent first, progressive history, live refresh, smaller retry and asset/style reset passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

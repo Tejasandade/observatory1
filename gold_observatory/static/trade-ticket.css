@@ -1,0 +1,4 @@
+.ticket-prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-top:1px solid #2c414b;border-bottom:1px solid #2c414b;padding:14px 0}.ticket-prices small,.ticket-prices strong{display:block}.ticket-prices strong{font-family:ui-monospace,monospace;font-size:19px;margin-top:6px}.trade-ticket details{border-top:1px solid #2c414b;margin:14px 0;padding-top:10px}.trade-ticket summary{color:#d2b47b;cursor:pointer}.trade-ticket .entry-actions{align-items:center;flex-wrap:wrap}.ticket-account{color:#d2b47b}.trade-ticket .ticket-reason{line-height:1.5}@media(max-width:750px){.ticket-prices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trade-ticket .section-heading{flex-wrap:wrap;gap:10px}.trade-ticket .section-heading>div{min-width:0}
+
+.trade-ticket{font-size:13px;line-height:1.5}.trade-ticket h3{font-size:16px}.trade-ticket>.footnote,.trade-ticket .ticket-prices small{font-size:11px;line-height:1.5}

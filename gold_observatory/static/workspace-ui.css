@@ -1,0 +1,114 @@
+/* Keep the Observatory terminal identity while improving control ergonomics. */
+:root {--accent:var(--gold);--surface-raised:#17232b;--bg:#0b1217;--panel:#141e25;--line:#2a3a44;--text:#e5ebeb;--muted:#95a4ac;color-scheme:dark}
+html[data-theme=light] {--accent:var(--gold);--surface-raised:#f0f4f7;--bg:#f3f6f9;--panel:#fff;--line:#d5dee6;--text:#203342;--muted:#566b7a}
+body {font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text)}
+.chart-first main {max-width:none;padding:0 18px 24px}
+header.app-header {height:60px;background:var(--panel);border-bottom:1px solid var(--line);gap:18px;padding:0 20px}
+.brand {min-width:185px}
+.brand-mark {border-radius:0;background:transparent;border-color:var(--gold);color:var(--gold)}
+.brand>span:last-child {font-size:12px;letter-spacing:1.4px}
+.desk-nav {gap:3px;flex:1;overflow:visible!important;background:transparent}
+.desk-nav>a {padding:10px 12px;color:var(--muted);font-size:12px;white-space:nowrap;border-bottom:2px solid transparent}
+.desk-nav>a:hover,.desk-nav>a.current {color:var(--gold)}
+.desk-nav>a.current {border-bottom-color:var(--gold)}
+.nav-more {position:relative;margin:0!important}
+.nav-more>summary {padding:10px 12px;font-size:12px;list-style:none;cursor:pointer;color:var(--muted)}
+.nav-more>summary:hover,.nav-more[open]>summary {color:var(--gold)}
+.nav-more-links {position:absolute;top:42px;left:0;padding:6px;border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 20px #0005;border-radius:3px;min-width:170px;z-index:50}
+.nav-more-links a {display:block;padding:9px 10px;font-size:12px;color:var(--text);text-decoration:none}
+.nav-more-links a:hover {background:var(--surface-raised);color:var(--gold)}
+.workspace-access {font-size:10px;gap:8px;white-space:nowrap}
+.workspace-access>span {display:none}
+.workspace-access a {font-size:10px;color:var(--muted)}
+.workspace-access button {font-size:10px;padding:7px 9px}
+.connection {gap:12px}
+.connection time {font-size:10px}
+.badge {border-radius:2px!important;font-size:9px;letter-spacing:.7px;padding:6px 9px!important}
+.badge.ok,.badge.live {color:var(--green);border-color:#35594e;background:transparent}
+.chart-first .workspace {margin-top:12px}
+.chart-first #chart-grid {height:calc(100dvh - 94px)}
+.chart-first .chart-panel {border-radius:3px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden}
+.chart-first .toolbar {padding:8px 10px;min-height:52px;border-bottom:1px solid var(--line);background:var(--panel)}
+.chart-first .toolbar>button,.chart-first .toolbar>select,.workbench-menu>summary {height:35px;min-height:35px;font-size:12px;border-radius:3px;background:var(--surface-raised);border-color:var(--line)}
+.chart-first .toolbar>select {max-width:220px}
+.chart-first .chart-layout {height:30px;min-height:30px;background:var(--panel);border-color:var(--line);padding:0 12px}
+.chart-first .chart-layout>span {font-size:10px;color:var(--muted)}
+.chart-first .drawing-toolbar {background:var(--panel);border-color:var(--line);padding:8px 4px;gap:6px}
+.chart-first .drawing-toolbar>button,.tool-group>summary {background:transparent;border-color:var(--line);border-radius:3px}
+.chart-first .drawing-toolbar>button:hover,.tool-group>summary:hover {background:var(--surface-raised);border-color:var(--gold)}
+.chart-first .chart-footer,.chart-first .history-navigation {background:var(--panel);border-color:var(--line);color:var(--muted)}
+.chart-first .history-navigation {padding:6px 10px;gap:7px}
+.chart-first button,.chart-first input,.chart-first select,.chart-first textarea {font-family:inherit;background:var(--surface-raised);border:1px solid var(--line);color:var(--text);border-radius:3px;font-size:12px}
+.chart-first button {padding:9px 13px;cursor:pointer;transition:background .12s,border-color .12s}
+.chart-first button:hover {background:var(--surface-raised);border-color:var(--gold)}
+.chart-first button:disabled {cursor:default;opacity:.5}
+.chart-first button.primary,.replay-dialog button.primary {background:var(--gold)!important;color:#181b1b!important;border-color:var(--gold)!important;font-weight:600}
+.chart-first input:focus,.chart-first select:focus,.chart-first textarea:focus {outline:2px solid var(--gold);outline-offset:1px}
+.chart-first :is(button,a,summary):focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.chart-first main>section.panel {padding:22px;border-radius:3px;background:var(--panel);border-color:var(--line);margin:20px 0}
+.section-heading h2 {font-size:19px!important;font-weight:500}
+.eyebrow {font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:500}
+.footnote {font-size:12px;line-height:1.7;color:var(--muted)}
+.chart-first :is(.entry-card,.signal-card,.analyst-columns article,.analyst-horizons article,.analyst-sources article,.horizon-card,.decision-cards article,.autonomous-items>article,.autonomous-frames>article) {background:var(--surface-raised)!important;border-color:var(--line);border-radius:3px}
+.entry-card h3 {font-size:16px}
+.entry-checks {gap:8px}
+.entry-checks span {border-radius:2px}
+.thesis-grid {gap:14px}
+.chart-first main>section details>summary {padding:10px 0;font-size:13px}
+.display-settings,.layout-choices,.tool-menu,.chart-side-sheet {background:var(--panel)!important;border-color:var(--line)!important;color:var(--text);border-radius:3px!important}
+.chart-first .display-settings .indicator-controls>div {background:var(--surface-raised)}
+.chart-first .inspector {background:var(--panel)!important;border-color:var(--line);top:74px;height:calc(100dvh - 94px);max-height:calc(100dvh - 94px)}
+.chart-first .inspector>.section-heading {background:var(--surface-raised)!important}
+.research-workspace h3 {font-size:16px;font-weight:500}
+.entry-feed-note {border-radius:2px;font-size:11px}
+.chart-first .banner {border-radius:2px;margin:10px 0}
+.companion-chart {border-radius:3px;border-color:var(--line)}
+.companion-toolbar,.pane-footer {background:var(--panel);border-color:var(--line)}
+/* Float menus outside the scrollable tool rail. */
+.chart-first .tool-menu {position:fixed!important;max-height:calc(100dvh - 100px);overflow-y:auto}
+@media(min-width:1500px) {
+ .desk-nav>a {padding-inline:14px}
+ .chart-live-quote {font-size:11px!important}
+ .chart-first .toolbar .frames {display:flex}
+}
+@media(max-width:1300px) {
+ header.app-header {gap:10px;padding-inline:14px}
+ .brand {min-width:150px}
+ .brand>span:last-child {font-size:10px}
+ .desk-nav>a,.nav-more>summary {padding:9px;font-size:11px}
+ .connection time,.workspace-access>a {display:none}
+ .workspace-access {margin-left:auto}
+ .chart-first .toolbar .frames {display:none}
+}
+@media(max-width:900px) {
+ .brand {min-width:0}
+ .brand>span:last-child {display:none}
+ header.app-header {gap:8px;flex-wrap:nowrap}
+ .desk-nav {width:auto;order:0}
+ .desk-nav>a,.nav-more>summary {padding:8px;font-size:10px}
+ .connection {display:none}
+ .chart-first main {padding-inline:8px}
+ .chart-first .chart-live-quote {display:none}
+ .chart-first .chart-side-sheet {top:84px}
+}
+@media(max-width:600px) {
+ header.app-header {height:58px;padding-inline:8px;flex-wrap:nowrap}
+ .brand-mark {width:30px;height:30px;font-size:20px}
+ .desk-nav {gap:0!important;justify-content:start}
+ .desk-nav>a,.nav-more>summary {font-size:9px;padding:8px 5px}
+ .workspace-access button {font-size:9px;padding:6px}
+ .chart-first .workspace {margin-top:8px}
+ .chart-first main>section.panel {padding:16px}
+ .chart-first .toolbar>select {max-width:145px;min-width:70px}
+ .chart-first .toolbar>button {font-size:10px;padding:0 8px}
+ .chart-first .toolbar {flex-wrap:wrap;gap:5px}
+ .chart-first #chart-grid[data-layout="1"] {height:calc(100dvh - 82px)}
+ .section-heading {flex-wrap:wrap;gap:12px}
+ .section-heading h2 {font-size:18px!important}
+}
+@media(max-width:420px) {
+ header.app-header {gap:4px;padding-inline:6px}
+ .brand-mark {width:25px;height:25px;font-size:17px}
+ .desk-nav>a,.nav-more>summary {padding-inline:3px}
+ .workspace-access button {font-size:8px;padding:5px}
+}

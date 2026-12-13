@@ -1,0 +1,17 @@
+from pathlib import Path
+
+p=Path('gold_observatory/static/index.html')
+s=p.read_text().replace('<script src="/static/chart-math.js"','<script src="/static/chart-appearance.js" defer></script><script src="/static/chart-liquidity.js" defer></script><script src="/static/chart-math.js"')
+s=s.replace('</body></html>','<link rel="stylesheet" href="/static/appearance.css"></body></html>')
+p.write_text(s)
+p=Path('gold_observatory/static/chart-workbench.js')
+s=p.read_text().replace('panel.append(options);','panel.append(options);ChartAppearance.mount(panel);ChartLiquidity.mount(options);')
+s=s.replace('    ChartGrid.changed(s);','    ChartGrid.changed(s);ChartLiquidity.observe(s);')
+s=s.replace("$('drawing-controls').append(style);","$('drawing-controls').append(style);const oldColour=$('drawing-color'),colour=document.createElement('input');colour.type='color';colour.id='drawing-color';colour.className='drawing-colour-picker';colour.value=ChartAppearance.resolve('gold');oldColour.replaceWith(colour);")
+p.write_text(s)
+p=Path('gold_observatory/static/chart-desk.js')
+s=p.read_text().replace("col=colors[d.color]||colors.gold","col=ChartAppearance.resolve(d.color)").replace("ctx.fillStyle='#11191ee6'","ctx.fillStyle=ChartAppearance.values().background+'e6'").replace("byId('drawing-color').value=d.color","byId('drawing-color').value=ChartAppearance.resolve(d.color)")
+s=s.replace("const byId=id=>document.getElementById(id), colors={gold:'#d2b47b',green:'#71cbb1',red:'#ec8d8d',blue:'#82b8ed'};","const byId=id=>document.getElementById(id), colors=ChartAppearance.palette();")
+s=s.replace("wickUpColor:volumeStyle?'transparent':colors.green,wickDownColor:volumeStyle?'transparent':colors.red", "wickUpColor:volumeStyle?'transparent':ChartAppearance.values().wickUp,wickDownColor:volumeStyle?'transparent':ChartAppearance.values().wickDown")
+s=s.replace("paintVolume(ctx,w,h);", "ChartLiquidity.paint(ctx,w,h,chart,series,data,plotBars);paintVolume(ctx,w,h);")
+p.write_text(s)
